@@ -4,13 +4,15 @@ const $ = id => document.getElementById(id);
 const CLAVE = 'guateque';
 const ENTRA = 1.2, SALE = 1.8;            // segundos de fundido
 const ESPERA = 30000;                     // si un vídeo no arranca en este tiempo, se salta
+const ANUNCIO_MAX = 180000;                // si un anuncio pasa de aquí, se prueba con la siguiente canción
+const AVISO_ANUNCIO = 'Anuncio de YouTube. Si sale «Saltar» en el vídeo, tócalo.';
 const AVISO_INICIAL = $('aviso').textContent;
 
 const porId = new Map(CANCIONES.map(c => [c.id, c]));
 let cola = [], pos = 0;
 let reproductor, listo = false;
 let sonando = false;                      // lo que quiere el usuario, no lo que hace YouTube
-let ultimoAvance = 0, ultimoTiempo = -1, fallos = 0, volumen = -1, bloqueo = null, avisoFijo = '';
+let ultimoAvance = 0, inicio = 0, ultimoTiempo = -1, fallos = 0, volumen = -1, bloqueo = null, avisoFijo = '';
 
 /* ---------- orden ---------- */
 const baraja = v => { for (let i = v.length; i > 1;) { const j = Math.random() * i-- | 0; [v[i], v[j]] = [v[j], v[i]]; } return v; };
@@ -98,7 +100,8 @@ function poner(i) {
   if (pos >= cola.length) { cola = mezclar(cola.slice(-30)); pos = 0; }
   if (pos < 0) pos = cola.length - 1;
   const c = cola[pos];
-  ultimoAvance = Date.now(); ultimoTiempo = -1;
+  ultimoAvance = inicio = Date.now(); ultimoTiempo = -1;
+  if (avisoFijo === AVISO_ANUNCIO) avisoFijo = '';
   progreso(0); pintar(); guardar();
   if (!listo) return;
   const v = { videoId: c.id, startSeconds: c.s, endSeconds: c.e + 2 };
@@ -106,25 +109,32 @@ function poner(i) {
 }
 
 function empezar() {
-  sonando = true; fallos = 0; ultimoAvance = Date.now(); avisar('');
+  sonando = true; fallos = 0; ultimoAvance = inicio = Date.now(); avisar('');
   pintarEstado(); pantallaEncendida();
   if (!listo) return;
   reproductor.playVideo();
   // En algunos iPhone el primer toque tiene que ser sobre el propio vídeo.
   setTimeout(() => {
-    if (sonando && [-1, 2, 5].includes(reproductor.getPlayerState())) avisar('Toca el vídeo para que empiece a sonar.');
+    if (sonando && avisoFijo !== AVISO_ANUNCIO && [-1, 2, 5].includes(reproductor.getPlayerState())) avisar('Toca el vídeo para que empiece a sonar.');
   }, 3500);
 }
 function parar() { sonando = false; pintarEstado(); if (listo) reproductor.pauseVideo(); }
 
 function vigilar() {
   if (!listo || !sonando || document.hidden) return;
-  const c = cola[pos], t = reproductor.getCurrentTime?.() || 0, ahora = Date.now();
-  if (reproductor.getPlayerState() === 1 && reproductor.getVideoData?.().video_id === c.id && t > c.s - 4) {
+  const c = cola[pos], t = reproductor.getCurrentTime?.() || 0, ahora = Date.now(), estado = reproductor.getPlayerState();
+  if (estado === 1 && reproductor.getVideoData?.().video_id === c.id && t > c.s - 4) {
     if (t !== ultimoTiempo) { ultimoTiempo = t; ultimoAvance = ahora; fallos = 0; }
     ponerVolumen(Math.min((t - c.s) / ENTRA + .1, (c.e - t) / SALE));
     progreso((t - c.s) / (c.e - c.s));
     if (t >= c.e) return poner(pos + 1);
+  } else if (estado === -1) {
+    // Durante un anuncio el reloj corre pero la canción no ha empezado: se espera, no es un fallo.
+    if (t > ultimoTiempo && t - ultimoTiempo < 1.5 && ultimoTiempo >= 0 && ahora - inicio < ANUNCIO_MAX) {
+      ultimoAvance = ahora; fallos = 0;
+      if (!avisoFijo) avisar(AVISO_ANUNCIO);
+    }
+    ultimoTiempo = t;
   }
   if (ahora - ultimoAvance > ESPERA) {
     if (navigator.onLine) fallar(); else { avisar('Sin conexión. En cuanto vuelva internet, sigue sola.'); ultimoAvance = ahora - ESPERA + 3000; }
