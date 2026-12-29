@@ -132,7 +132,7 @@ function vigilar() {
     // Durante un anuncio el reloj corre pero la canción no ha empezado: se espera, no es un fallo.
     if (t > ultimoTiempo && t - ultimoTiempo < 1.5 && ultimoTiempo >= 0 && ahora - inicio < ANUNCIO_MAX) {
       ultimoAvance = ahora; fallos = 0;
-      if (!avisoFijo) avisar(AVISO_ANUNCIO);
+      if (avisoFijo !== AVISO_ANUNCIO) avisar(AVISO_ANUNCIO);
     }
     ultimoTiempo = t;
   }
