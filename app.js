@@ -121,8 +121,10 @@ function empezar() {
 function parar() { sonando = false; pintarEstado(); if (listo) reproductor.pauseVideo(); }
 
 function vigilar() {
-  if (!listo || !sonando || document.hidden) return;
+  if (!listo || !sonando) return;
   const c = cola[pos], t = reproductor.getCurrentTime?.() || 0, ahora = Date.now(), estado = reproductor.getPlayerState();
+  // En el móvil, YouTube se pausa al ocultar la app: no es un fallo, se reanuda al volver.
+  if (document.hidden && estado === 2) { ultimoAvance = ahora; return; }
   if (estado === 1 && reproductor.getVideoData?.().video_id === c.id && t > c.s - 4) {
     if (t !== ultimoTiempo) { ultimoTiempo = t; ultimoAvance = ahora; fallos = 0; }
     ponerVolumen(Math.min((t - c.s) / ENTRA + .1, (c.e - t) / SALE));
