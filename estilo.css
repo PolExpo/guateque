@@ -21,7 +21,7 @@ h1,h2{font-family:Fraunces,"Cooper Black",Georgia,serif;font-weight:700;line-hei
 
 main{
   position:relative;height:100dvh;max-width:520px;margin:auto;
-  display:grid;grid-template-rows:auto 1fr auto auto;gap:clamp(12px,2.4dvh,24px);
+  display:grid;grid-template-rows:auto 1fr auto auto auto;gap:clamp(12px,2.4dvh,24px);
   padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
 }
 
@@ -32,8 +32,21 @@ main{
 #titulo{font-size:clamp(1.5rem,min(9vw,4.6dvh),2.75rem);text-wrap:balance;overflow-wrap:break-word}
 #artista{margin-top:.5em;font-size:1.125rem;color:var(--avena)}
 
-#mandos{position:relative;width:100%;max-width:min(400px,44dvh);margin:auto;padding-bottom:52px}
-#arco{display:block;width:100%;overflow:visible}
+/* la línea de toda la sesión */
+#sesion{width:100%;max-width:440px;margin:auto}
+#linea{
+  -webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none;
+  --pista:linear-gradient(90deg,var(--terracota) var(--p,0%),#6A4A2C var(--p,0%));
+}
+#linea::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--pista)}
+#linea::-moz-range-track{height:8px;border-radius:4px;background:var(--pista)}
+#linea::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--arena)}
+#linea::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--arena)}
+#linea:focus-visible{outline:3px solid var(--arena);outline-offset:0;border-radius:22px}
+#sesion p{display:flex;justify-content:space-between;margin-top:-6px;font-size:.9375rem;color:var(--avena);font-variant-numeric:tabular-nums}
+
+#mandos{position:relative;width:100%;max-width:400px;margin:auto;padding-bottom:52px}
+#arco{display:block;width:100%;max-width:min(400px,38dvh);margin:auto;overflow:visible}
 #arco path{fill:none;stroke-width:18}
 #arco .fondo{opacity:.24}
 #arco .hecho{stroke-dasharray:1 2;stroke-dashoffset:1;transition:stroke-dashoffset .3s linear}
@@ -45,9 +58,12 @@ main{
 }
 #play svg{width:48px;height:48px;grid-area:1/1}
 #play:active{transform:scale(.95)}
-#anterior,#siguiente{bottom:0;width:56px;height:56px;color:var(--arena)}
+#anterior,#siguiente,#atras,#adelante{bottom:0;width:52px;height:56px;color:var(--arena)}
 #anterior{left:0}#siguiente{right:0}
-#anterior svg,#siguiente svg{width:32px;height:32px}
+#atras{right:calc(50% + 58px)}#adelante{left:calc(50% + 58px)}
+#anterior svg,#siguiente svg{width:30px;height:30px}
+#atras svg,#adelante svg{width:40px;height:40px}
+#mandos text{font:700 6.6px Epilogue,"Trebuchet MS",sans-serif;text-anchor:middle}
 .ver-pausa,.sonando .ver-play{display:none}
 .sonando .ver-pausa{display:block}
 .sonando #play{animation:respira 4s ease-in-out infinite}
@@ -82,16 +98,17 @@ dialog h2{font-size:1.9rem}
 /* móvil tumbado, tableta u ordenador: vídeo a un lado y mandos al otro */
 @media (min-width:760px),(orientation:landscape) and (max-height:560px){
   main{
-    max-width:1120px;grid-template:1fr auto auto auto 1fr/minmax(0,1.35fr) minmax(0,1fr);column-gap:clamp(20px,4vw,56px);
+    max-width:1120px;grid-template:1fr auto auto auto auto 1fr/minmax(0,1.35fr) minmax(0,1fr);column-gap:clamp(20px,4vw,56px);
     padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right));
   }
-  #marco{grid-area:1/1/6/2;align-self:center}
-  #ahora{grid-area:2/2}#mandos{grid-area:3/2}footer{grid-area:4/2}
+  #marco{grid-area:1/1/7/2;align-self:center}
+  #ahora{grid-area:2/2}#sesion{grid-area:3/2}#mandos{grid-area:4/2}footer{grid-area:5/2}
 }
 @media (orientation:landscape) and (max-height:560px){
   main{row-gap:8px}
   #titulo{font-size:1.5rem}#artista{margin-top:.2em;font-size:1rem}
-  #mandos{max-width:250px;padding-bottom:36px}
+  #sesion p{margin-top:-10px}
+  #mandos{max-width:300px;padding-bottom:30px}#arco{max-width:170px}
   #play{width:80px;height:80px;margin-left:-40px}#play svg{width:34px;height:34px}
   #aviso{font-size:.875rem}
 }
